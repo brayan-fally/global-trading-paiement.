@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fiche de paiement - Global Trading</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background:#f5f5f5;}
+  .container { max-width: 600px; margin:auto; background: white; padding: 20px; border-radius: 8px;}
+  h1 {text-align:center; color: #0a4d7e;}
+  select, button, input { padding:10px; margin: 5px 0; width: 100%; font-size: 1rem;}
+  button { cursor:pointer; background-color:#0a4d7e; color:#fff; border:none; border-radius:5px;}
+  button:hover { background-color:#063955;}
+  #message { margin-top: 20px; font-weight: bold; color: green;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Global Trading - Paiement en ligne</h1>
+
+  <label for="language">Choisissez la langue / Choose language :</label>
+  <select id="language" onchange="changeLanguage()">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+  </select>
+
+  <label for="clientName">Nom / Name :</label>
+  <input type="text" id="clientName" placeholder="Votre nom" />
+
+  <label for="clientPhone">Téléphone / Phone :</label>
+  <input type="tel" id="clientPhone" placeholder="+237..." />
+
+  <p id="instruction">Cliquez sur un moyen de paiement pour continuer :</p>
+
+  <div id="payment-buttons">
+    <button onclick="selectPayment('Orange Money')">Orange Money</button>
+    <button onclick="selectPayment('Mobile Money')">Mobile Money</button>
+    <button onclick="selectPayment('Moov')">Moov</button>
+    <button onclick="selectPayment('Wave')">Wave</button>
+    <button onclick="selectPayment('Mynita')">Mynita</button>
+    <button onclick="selectPayment('Natcash')">Natcash</button>
+    <button onclick="selectPayment('Airtel Money')">Airtel Money</button>
+    <button onclick="selectPayment('PayPal')">PayPal</button>
+    <button onclick="selectPayment('Virement Bancaire')">Virement Bancaire</button>
+    <button onclick="selectPayment('Western Union')">Western Union</button>
+    <button onclick="selectPayment('RIA France')">RIA France</button>
+    <button onclick="selectPayment('RFI Banque')">RFI Banque</button>
+    <button onclick="selectPayment('Zelle')">Zelle</button>
+    <button onclick="selectPayment('App Cash')">App Cash</button>
+    <button onclick="selectPayment('Google Pay')">Google Pay</button>
+  </div>
+
+  <p id="message"></p>
+</div>
+
+<script>
+  const agentNumber = "+237621361934";
+
+  const texts = {
+    fr: {
+      instruction: "Cliquez sur un moyen de paiement pour continuer :",
+      thankYou: (method) => `Merci d'avoir choisi ${method}. Veuillez effectuer le dépôt et envoyer une capture d'écran au numéro de l'agent Mr Christ : ${agentNumber}`,
+      sent: "Votre choix a été envoyé à notre agent, il vous contactera bientôt.",
+      error: "Une erreur est survenue, veuillez réessayer."
+    },
+    en: {
+      instruction: "Click on a payment method to proceed:",
+      thankYou: (method) => `Thank you for choosing ${method}. Please make the payment and send a screenshot to our agent Mr Christ at: ${agentNumber}`,
+      sent: "Your choice has been sent to our agent, they will contact you shortly.",
+      error: "An error occurred, please try again."
+    }
+  };
+
+  let currentLang = 'fr';
+
+  function changeLanguage() {
+    const langSelect = document.getElementById('language');
+    currentLang = langSelect.value;
+    document.getElementById('instruction').textContent = texts[currentLang].instruction;
+    document.getElementById('message').textContent = '';
+  }
+
+  async function selectPayment(method) {
+    const name = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('clientPhone').value.trim();
+
+    if (!phone) {
+      alert(currentLang === 'fr' ? "Veuillez entrer votre numéro de téléphone." : "Please enter your phone number.");
+      return;
+    }
+
+    const messageEl = document.getElementById('message');
+    messageEl.textContent = texts[currentLang].thankYou(method);
+
+    try {
+      const response = await fetch('https://TON_BACKEND_URL/api/payment-choice', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ paymentMethod: method, clientName: name, clientPhone: phone })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        alert(texts[currentLang].sent);
+      } else {
+        alert(texts[currentLang].error);
+      }
+    } catch (err) {
+      console.error(err);
+      alert(texts[currentLang].error);
+    }
+  }
+</script>
+
+</body>
+</html>
